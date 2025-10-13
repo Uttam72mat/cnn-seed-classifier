@@ -1,38 +1,28 @@
+# app.py
 import gradio as gr
 import numpy as np
 from PIL import Image
 from tensorflow import keras
-import os
-import pickle
 
-# 🔹 Make sure this matches the actual uploaded filename
-MODEL_FILENAME = "my_cnn_model.keras"
-CLASS_NAMES_FILENAME = "class_names.pkl"  # optional
+# ✅ Load your model
+MODEL_PATH = "my_cnn_model.keras"  # make sure this file exists in the same directory
+model = keras.models.load_model(MODEL_PATH)
 
-# 🔹 Load model (file must exist in repo)
-model = keras.models.load_model(MODEL_FILENAME)
-
-# 🔹 Load class names if available
-if os.path.exists(CLASS_NAMES_FILENAME):
-    with open(CLASS_NAMES_FILENAME, "rb") as f:
-        class_names = pickle.load(f)
-else:
-    class_names = [str(i) for i in range(model.output_shape[-1])]
-
+# ✅ Define prediction function
 def predict(img: Image.Image):
-    img = img.resize((128, 128))
-    arr = np.array(img).astype("float32") / 255.0
+    img = img.resize((128, 128))  # change if your model uses a different input size
+    arr = np.array(img).astype("float32") / 255.0  # normalize if trained that way
     arr = np.expand_dims(arr, axis=0)
     preds = model.predict(arr)
-    idx = int(np.argmax(preds, axis=-1)[0])
-    probs = {class_names[i]: float(preds[0][i]) for i in range(len(class_names))}
+    probs = {f"Class {i}": float(p) for i, p in enumerate(preds[0])}
     return probs
 
+# ✅ Create Gradio interface
 iface = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil"),
-    outputs=gr.Label(num_top_classes=5),
-    title="Plant CNN Classifier"
+    outputs=gr.Label(num_top_classes=3),
+    title="My CNN Classifier"
 )
 
 if __name__ == "__main__":
