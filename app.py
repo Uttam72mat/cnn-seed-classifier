@@ -21,10 +21,11 @@ def predict(img: Image.Image):
 iface = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil"),
-    outputs=gr.Label(num_top_classes=3),
-    title="My CNN Classifier"
+    outputs=gr.Label(num_top_classes=5),
+    title="Plant CNN Classifier - Local model"
 )
 
 if __name__ == "__main__":
-iface.launch(server_name="0.0.0.0", server_port=8080, share=True)
+    iface.launch(server_name="0.0.0.0", server_port=8080, share=True)
+
 
