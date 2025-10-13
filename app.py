@@ -1,11 +1,14 @@
+# app.py
 import gradio as gr
 import numpy as np
 from PIL import Image
 from tensorflow import keras
 
-# ✅ Lazy-load model
-MODEL_PATH = "my_cnn_model.keras"
-model = None  # initially None
+# -----------------------------
+# Lazy-load model (first request)
+# -----------------------------
+MODEL_PATH = "my_cnn_model.h5"  # use the saved model file
+model = None
 
 def load_model():
     global model
@@ -13,27 +16,36 @@ def load_model():
         model = keras.models.load_model(MODEL_PATH)
     return model
 
-# ✅ Prediction function
+# -----------------------------
+# Prediction function
+# -----------------------------
 def predict(img: Image.Image):
-    model_instance = load_model()  # load only on first request
-    img = img.resize((128, 128))  # adjust to your input size
+    model_instance = load_model()  # lazy-load
+    # Preprocess image
+    img = img.resize((128, 128))  # adjust to your model input
     arr = np.array(img).astype("float32") / 255.0
     arr = np.expand_dims(arr, axis=0)
+    # Predict
     preds = model_instance.predict(arr)
+    # Convert to dictionary for Gradio Label output
     probs = {f"Class {i}": float(p) for i, p in enumerate(preds[0])}
     return probs
 
-# ✅ Gradio interface
+# -----------------------------
+# Gradio Interface
+# -----------------------------
 iface = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil"),
     outputs=gr.Label(num_top_classes=5),
-    title="Plant CNN Classifier - Local model"
+    title="Plant CNN Classifier",
+    description="Upload an image of a plant seedling to classify."
 )
 
+# -----------------------------
+# Launch app
+# -----------------------------
 if __name__ == "__main__":
-    # ⚡ For Spaces: no share, no SSR needed
-    iface.launch(server_name="0.0.0.0", server_port=8080)
-
-
+    # Hugging Face Spaces: no share, disable SSR
+    iface.launch(server_name="0.0.0.0", server_port=8080, ssr_mode=False)
 
