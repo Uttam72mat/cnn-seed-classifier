@@ -1,4 +1,4 @@
-# app.py
+import os
 import gradio as gr
 import numpy as np
 from PIL import Image
@@ -27,7 +27,6 @@ def predict(img: Image.Image):
     arr = np.expand_dims(arr, axis=0)
     # Predict
     preds = model_instance.predict(arr)
-    # Convert to dictionary for Gradio Label output
     probs = {f"Class {i}": float(p) for i, p in enumerate(preds[0])}
     return probs
 
@@ -46,6 +45,10 @@ iface = gr.Interface(
 # Launch app
 # -----------------------------
 if __name__ == "__main__":
-    # Hugging Face Spaces: no share, disable SSR
-    iface.launch(server_name="0.0.0.0", server_port=8080, ssr_mode=False)
+    # Use the port assigned by Hugging Face (defaults to 7860)
+    iface.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+        ssr_mode=False
+    )
 
