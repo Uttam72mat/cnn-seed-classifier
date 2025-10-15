@@ -17,23 +17,36 @@ IMG_SIZE = (128, 128)
 model = None
 class_names = []
 
+
 def load_model_safely():
     global model
     if model is not None:
         return model
 
     if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(
-            f"❌ Model file not found at '{MODEL_PATH}'. Please upload it under 'Files'."
-        )
+        # Try alternate extension (.keras)
+        alt_path = "my_cnn_model.keras"
+        if os.path.exists(alt_path):
+            model_path = alt_path
+        else:
+            raise FileNotFoundError(
+                f"❌ Model file not found at '{MODEL_PATH}' or '{alt_path}'. Please upload it under 'Files'."
+            )
+    else:
+        model_path = MODEL_PATH
 
     try:
-        model = keras.models.load_model(MODEL_PATH)
+        print(f"🔹 Loading model from: {model_path}")
+        model = keras.models.load_model(model_path)
+        print("✅ Model loaded successfully!")
+        print("Model input shape:", model.input_shape)
+        print("Model output shape:", model.output_shape)
     except Exception:
         raise RuntimeError(
-            f"❌ Failed to load model from {MODEL_PATH}\n\n{traceback.format_exc()}"
+            f"❌ Failed to load model from {model_path}\n\n{traceback.format_exc()}"
         )
     return model
+
 
 def load_class_names():
     global class_names
@@ -44,20 +57,25 @@ def load_class_names():
         with open(CLASS_NAMES_PATH, "r") as f:
             names = [line.strip() for line in f.readlines() if line.strip()]
         class_names.extend(names)
+        print(f"✅ Loaded {len(class_names)} class names.")
     else:
-        # fallback: generic labels
-        class_names.extend([f"Class {i}" for i in range(model.output_shape[-1])])
+        print("⚠️ class_names.txt not found, generating default labels.")
+        model_instance = load_model_safely()
+        class_names.extend([f"Class {i}" for i in range(model_instance.output_shape[-1])])
     return class_names
 
+
 # ==============================
-# Prediction Function
+# Prediction Function (with logs)
 # ==============================
 def predict(img: Image.Image):
     try:
         model_instance = load_model_safely()
         names = load_class_names()
 
-        # Ensure RGB (some uploaded images are RGBA or grayscale)
+        print("🔹 Starting prediction...")
+        print("Expected image size:", IMG_SIZE)
+
         img = img.convert("RGB")
         img = img.resize(IMG_SIZE)
         arr = np.array(img, dtype=np.float32) / 255.0
@@ -66,13 +84,20 @@ def predict(img: Image.Image):
         preds = model_instance.predict(arr)
         preds = preds[0]
 
+        # Log prediction info
+        print("🔹 Prediction shape:", preds.shape)
+        print("🔹 First 5 probs:", preds[:5])
+
         # Create label:prob dict
         probs = {names[i]: float(preds[i]) for i in range(len(names))}
-
         return probs
 
     except Exception as e:
+        err = traceback.format_exc()
+        print("=== ERROR TRACEBACK ===")
+        print(err)
         return {"Error": str(e)}
+
 
 # ==============================
 # Gradio Interface
