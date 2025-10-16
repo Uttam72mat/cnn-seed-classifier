@@ -78,7 +78,7 @@ def predict(img: Image.Image):
 
         img = img.convert("RGB")
         img = img.resize(IMG_SIZE)
-        arr = np.array(img, dtype=np.float32) / 255.0
+        arr = np.array(img, dtype=np.float32) 
         arr = np.expand_dims(arr, axis=0)
 
         preds = model_instance.predict(arr)
