@@ -7,7 +7,7 @@ import os, traceback, json
 # ==============================
 # CONFIG
 # ==============================
-MODEL_PATH = "my_cnn_model.h5"   # or my_cnn_model.keras
+MODEL_PATH = "my_cnn_plant_seed.h5"   # or my_cnn_model.keras
 CLASS_NAMES_PATH = "class_names.txt"
 IMG_SIZE = (128, 128)
 
