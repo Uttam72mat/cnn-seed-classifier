@@ -9,7 +9,7 @@ import os, traceback, json
 # ==============================
 MODEL_PATH = "my_cnn_seed_classification.keras"
   # or my_cnn_model.keras
-CLASS_NAMES_PATH = "class_names(1).txt"
+CLASS_NAMES_PATH = "class_names.txt"
 IMG_SIZE = (128, 128)
 
 # ==============================
